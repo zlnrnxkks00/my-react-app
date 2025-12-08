@@ -1,37 +1,79 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Button from "./Button/Button.jsx";
 
+function StateVsRef() {
+    const input = useRef()
+    const [show, setShow] = useState(false)
+
+    function handleKeyDown(event) {
+        if (event.key === 'Enter') {
+            setShow(true)
+        }
+    }
+
+    return (
+     <div>
+       <h3>Input value: {show && input.current.value}</h3>
+       <input
+       ref={input}
+       type="text"
+       onKeyDown={handleKeyDown}
+       className="control"
+       />
+     </div>
+    )
+}
+
 export default function FeedbackSection({ onBack }) {
-  const [name, setName] = useState("");
-  const [hasError, setHasError] = useState(false);
-  const [reason, setReason] = useState("help");
+  const [form, setForm] = useState({
+    name: '',
+    hasError: true,
+    reason: 'help'
+  });
+
+ //const [name, setName] = useState("");
+  //const [hasError, setHasError] = useState(false);
+  //const [reason, setReason] = useState("help");
 
   function handleNameChange(event) {
-    const value = event.target.value;
-    setName(value);
-    setHasError(value.trim().length === 0);
-  }
+    //const value = event.target.value;
+    //setName(value);
+    //setHasError(value.trim().length === 0);
+    setForm((prev) => ({
+        ...prev,
+        name: event.target.value,
+        hasError: event.target.value.trim().length === 0,
 
-  function handleSubmit(event) {
-    event.preventDefault();
-    console.log("Отправка формы:", { name, reason });
+    }));
   }
+    
+
+  //function toggleError() {
+    //setHasError((prev) => !prev)
+  //}
+
+
+  //function handleSubmit(event) {
+    //event.preventDefault();
+    //console.log("Отправка формы:", { name, reason });
+  //}
 
   return (
     <section>
       <h3>Обратная связь</h3>
 
-      <form onSubmit={handleSubmit}>
+        {/* //<Button onClick={toggleError}>Toggle Error</Button> */}
+
+      <form style={{marginBottom: '1rem'}}>
         <label htmlFor="name">Ваше имя</label>
         <input
           type="text"
           id="name"
           className="control"
-          autoComplete="name"
+          value={form.name}
           style={{
-            border: hasError ? "1px solid red" : null,
+            border: form.hasError ? "1px solid red" : null,
           }}
-          value={name}
           onChange={handleNameChange}
         />
 
@@ -40,8 +82,8 @@ export default function FeedbackSection({ onBack }) {
           id="reason"
           className="control"
           autoComplete="off"
-          value={reason}
-          onChange={(event) => setReason(event.target.value)}
+          value={form.reason}
+          onChange={(event) => setForm(prev => ({...prev, reason: event.target.value }))}
         >
           <option value="error">ошибка</option>
           <option value="help">нужна помощь</option>
@@ -49,17 +91,14 @@ export default function FeedbackSection({ onBack }) {
         </select>
 
         <pre>
-          Name: {name}
+          Name: {form.name}
           <br />
-          Reason: {reason}
+          Reason: {form.reason}
         </pre>
 
-        <Button type="submit">отправить</Button>
+        <Button disabled={form.hasError} isActive={!form.hasError}>отправить</Button>
       </form>
-
-      <Button type="button" onClick={onBack}>
-        На главную
-      </Button>
+      <StateVsRef />
     </section>
   );
-}
+  }
